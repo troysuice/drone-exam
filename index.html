@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>遙控無人機學科測驗模擬系統 | 民航局 CAA 題庫</title>
+  <meta name="description" content="台灣民用航空局（CAA）遙控無人機學科測驗線上模擬試題系統，支援全真模擬考、分章練習、錯題複習、收藏題庫與搜尋。">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="font-size-normal bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-200">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo / Title -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+            <!-- Drone SVG -->
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg sm:text-xl text-slate-900 dark:text-white leading-tight">
+              遙控無人機學科模擬測驗
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">民航局 CAA 題庫 (588題完整收錄)</p>
+          </div>
+        </div>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-1">
+          <button onclick="app.navigate('home')" id="nav-btn-home" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-slate-700/60">
+            首頁概覽
+          </button>
+          <button onclick="app.startMockExam()" id="nav-btn-exam" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700/40">
+            📝 全真模擬考
+          </button>
+          <button onclick="app.startPractice()" id="nav-btn-practice" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700/40">
+            📖 章節練習
+          </button>
+          <button onclick="app.navigate('mistakes')" id="nav-btn-mistakes" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700/40 relative">
+            ❌ 錯題本
+            <span id="nav-mistakes-badge" class="hidden ml-1 px-1.5 py-0.5 text-xs bg-red-500 text-white rounded-full">0</span>
+          </button>
+          <button onclick="app.navigate('favorites')" id="nav-btn-favorites" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700/40 relative">
+            ⭐ 我的收藏
+            <span id="nav-fav-badge" class="hidden ml-1 px-1.5 py-0.5 text-xs bg-amber-500 text-white rounded-full">0</span>
+          </button>
+          <button onclick="app.navigate('search')" id="nav-btn-search" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700/40">
+            🔍 題庫檢索
+          </button>
+        </nav>
+
+        <!-- Utility Buttons (Theme, Font, Sound) -->
+        <div class="flex items-center gap-2">
+          <!-- Font size toggle -->
+          <div class="relative">
+            <button id="font-size-btn" onclick="app.cycleFontSize()" title="切換字體大小" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-sm">
+              <span id="font-size-label">A</span>
+            </button>
+          </div>
+
+          <!-- Sound toggle -->
+          <button id="sound-btn" onclick="app.toggleSound()" title="切換音效" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700">
+            <svg id="sound-icon-on" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <svg id="sound-icon-off" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+          </button>
+
+          <!-- Dark mode toggle -->
+          <button id="theme-btn" onclick="app.toggleTheme()" title="切換深淺模式" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700">
+            <!-- Sun icon -->
+            <svg id="theme-icon-sun" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon icon -->
+            <svg id="theme-icon-moon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Nav Bar (Bottom pinned or Secondary header) -->
+    <div class="md:hidden flex items-center justify-around border-t border-slate-200 dark:border-slate-700 py-2 bg-slate-50 dark:bg-slate-800 text-xs font-medium">
+      <button onclick="app.navigate('home')" class="flex flex-col items-center gap-1 text-slate-600 dark:text-slate-300">
+        <span>🏠 首頁</span>
+      </button>
+      <button onclick="app.startMockExam()" class="flex flex-col items-center gap-1 text-blue-600 dark:text-blue-400 font-bold">
+        <span>📝 模擬考</span>
+      </button>
+      <button onclick="app.startPractice()" class="flex flex-col items-center gap-1 text-slate-600 dark:text-slate-300">
+        <span>📖 練習</span>
+      </button>
+      <button onclick="app.navigate('mistakes')" class="flex flex-col items-center gap-1 text-slate-600 dark:text-slate-300 relative">
+        <span>❌ 錯題</span>
+        <span id="mob-mistakes-badge" class="hidden absolute -top-1 -right-2 px-1 text-[10px] bg-red-500 text-white rounded-full">0</span>
+      </button>
+      <button onclick="app.navigate('search')" class="flex flex-col items-center gap-1 text-slate-600 dark:text-slate-300">
+        <span>🔍 搜尋</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ================= VIEW: HOME ================= -->
+    <section id="view-home" class="space-y-8">
+      
+      <!-- Banner / Welcome Card -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-600 to-sky-600 text-white p-6 sm:p-10 shadow-xl">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur border border-white/20 mb-3">
+            🇹🇼 交通部民用航空局最新公告題庫
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+            遙控無人機操作證學科測驗
+          </h2>
+          <p class="text-blue-100 text-sm sm:text-base mb-6 leading-relaxed">
+            完整收錄民用航空法、基礎飛行原理、氣象學與緊急處置四大章節共 588 題。依據正式測驗規範（隨機 40 題、限時 60 分鐘、80 分及格）設計全真模擬考與各項精熟練習功能。
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="app.startMockExam()" class="px-6 py-3 rounded-xl bg-white text-blue-700 font-bold shadow-lg hover:bg-blue-50 transition transform hover:-translate-y-0.5 active:translate-y-0">
+              🚀 開始 40 題全真模擬考
+            </button>
+            <button onclick="app.startPractice()" class="px-6 py-3 rounded-xl bg-blue-800/60 hover:bg-blue-800/80 text-white font-semibold backdrop-blur border border-white/30 transition">
+              📚 依章節自由刷題
+            </button>
+          </div>
+        </div>
+
+        <!-- Decorative drone background art -->
+        <div class="absolute -right-8 -bottom-10 opacity-15 pointer-events-none hidden sm:block">
+          <svg class="w-96 h-96 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2a1 1 0 0 1 1 1v2.07A8.005 8.005 0 0 1 20 12a8.005 8.005 0 0 1-7 7.93V21a1 1 0 1 1-2 0v-1.07A8.005 8.005 0 0 1 4 12a8.005 8.005 0 0 1 7-7.93V3a1 1 0 0 1 1-1zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Quick Statistics Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl font-bold">
+            📋
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">題庫總數</p>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white" id="stat-total-questions">588 題</h3>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-bold">
+            🏆
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">模擬考最高分</p>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white" id="stat-highest-score">-- 分</h3>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4 cursor-pointer" onclick="app.navigate('mistakes')">
+          <div class="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl font-bold">
+            ❌
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">累積錯題數</p>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white" id="stat-mistake-count">0 題</h3>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4 cursor-pointer" onclick="app.navigate('favorites')">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl font-bold">
+            ⭐
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">收藏題目</p>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white" id="stat-favorite-count">0 題</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Mode Cards -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <span>🎯</span> 功能模組選擇
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Card 1 -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:shadow-lg transition group">
+            <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+              ⏱️
+            </div>
+            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2">全真模擬測驗</h4>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+              依民航局正式標準比例隨機抽取 40 題，限時 60 分鐘，80 分為及格標準。支援標記覆核、交卷計分與答題診斷。
+            </p>
+            <button onclick="app.startMockExam()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">
+              進入模擬考試
+            </button>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:shadow-lg transition group">
+            <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+              📖
+            </div>
+            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2">分章循序刷題</h4>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+              提供民航法規、飛行原理、氣象與緊急處置自由選擇。每題作答即時公佈正解與反饋，適合初學與考前地毯式複習。
+            </p>
+            <button onclick="app.startPractice()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+              進入章節練習
+            </button>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-rose-500 hover:shadow-lg transition group">
+            <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+              🎯
+            </div>
+            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2">個人化錯題本</h4>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+              自動記錄測驗中答錯的試題，針對薄弱觀念重複加強。作答熟練後可隨時移出，是通過無人機學科考試的得分關鍵！
+            </p>
+            <button onclick="app.navigate('mistakes')" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+              查看錯題複習庫
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter Overview List -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <span>📚</span> 測驗四大章節題庫概況
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="home-chapter-cards">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+
+      <!-- Test History Section -->
+      <div id="home-history-section" class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>📊</span> 近期模擬測驗紀錄
+          </h3>
+          <button onclick="app.clearExamHistory()" class="text-xs text-slate-400 hover:text-red-500 font-medium">清空紀錄</button>
+        </div>
+        <div id="home-history-list" class="space-y-3">
+          <p class="text-sm text-slate-400 py-4 text-center">尚無模擬考試紀錄，點擊上方按鈕開始您的第一次測驗！</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW: EXAM (MOCK EXAM) ================= -->
+    <section id="view-exam" class="hidden space-y-6">
+      
+      <!-- Exam Sticky Header -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- Timer -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+            ⏳
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">剩餘時間</div>
+            <div id="exam-timer" class="text-xl sm:text-2xl font-black font-mono tracking-wider text-slate-900 dark:text-white">60:00</div>
+          </div>
+        </div>
+
+        <!-- Question progress -->
+        <div class="flex items-center gap-4">
+          <div class="text-sm font-semibold">
+            進度：<span id="exam-progress-text" class="text-blue-600 dark:text-blue-400 font-bold">1 / 40</span>
+          </div>
+          <div class="hidden sm:block w-32 bg-slate-100 dark:bg-slate-700 rounded-full h-2.5 overflow-hidden">
+            <div id="exam-progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 2.5%"></div>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex items-center gap-2">
+          <button id="exam-flag-btn" onclick="app.toggleExamFlag()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-sm flex items-center gap-1.5 transition">
+            <span id="exam-flag-icon">🚩</span>
+            <span id="exam-flag-text">標記待查</span>
+          </button>
+
+          <button onclick="app.openSheetModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-200 dark:hover:bg-slate-600 transition flex items-center gap-1">
+            <span>🔢</span> 答題卡
+          </button>
+
+          <button onclick="app.confirmSubmitExam()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+            ✅ 交卷
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
+        
+        <!-- Meta tag -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-700/60">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300" id="exam-q-chapter">
+              第一章 民用航空法及相關法規
+            </span>
+            <span class="text-xs text-slate-400 font-mono" id="exam-q-id">ID: CH1-001</span>
+          </div>
+          <div id="exam-q-flagged-indicator" class="hidden text-xs font-bold text-amber-500 flex items-center gap-1">
+            🚩 已標記為待查
+          </div>
+        </div>
+
+        <!-- Question text -->
+        <div>
+          <h2 class="question-text text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed" id="exam-q-text">
+            載入中...
+          </h2>
+        </div>
+
+        <!-- Options list -->
+        <div class="space-y-3 pt-2" id="exam-options-container">
+          <!-- Dynamically populated option cards -->
+        </div>
+
+        <!-- Navigation Buttons: Prev / Next -->
+        <div class="flex items-center justify-between pt-6 border-t border-slate-100 dark:border-slate-700/60">
+          <button id="exam-btn-prev" onclick="app.prevExamQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold text-sm transition flex items-center gap-2">
+            ⬅️ 上一題
+          </button>
+          <div class="text-xs text-slate-400">可用鍵盤 ← / → 切換題號</div>
+          <button id="exam-btn-next" onclick="app.nextExamQuestion()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-500/20 transition flex items-center gap-2">
+            下一題 ➡️
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW: RESULT ================= -->
+    <section id="view-result" class="hidden space-y-6">
+      
+      <!-- Result Score Card -->
+      <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-700 shadow-xl text-center relative overflow-hidden">
+        
+        <!-- Pass / Fail Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold mb-4" id="result-status-badge">
+          合格通過 🎉
+        </div>
+
+        <!-- Big Score Number -->
+        <div class="mb-2">
+          <span class="text-6xl sm:text-7xl font-black tracking-tight" id="result-score">85</span>
+          <span class="text-2xl text-slate-400 font-bold ml-1">/ 100 分</span>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6" id="result-summary-message">
+          及格門檻為 80 分（答對 32 題）。恭喜您具備通過民航局學科測驗之實力！
+        </p>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-8">
+          <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-600">
+            <span class="text-xs text-slate-400">答對題數</span>
+            <p class="text-xl font-bold text-emerald-600 dark:text-emerald-400" id="result-correct-count">34 題</p>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-600">
+            <span class="text-xs text-slate-400">答錯題數</span>
+            <p class="text-xl font-bold text-rose-600 dark:text-rose-400" id="result-wrong-count">6 題</p>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-600">
+            <span class="text-xs text-slate-400">未作答題數</span>
+            <p class="text-xl font-bold text-amber-600 dark:text-amber-400" id="result-unanswered-count">0 題</p>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-600">
+            <span class="text-xs text-slate-400">測驗耗時</span>
+            <p class="text-xl font-bold text-blue-600 dark:text-blue-400" id="result-time-spent">24:15</p>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="app.startMockExam()" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md shadow-blue-500/20 transition">
+            🔄 再測一次（隨機全新題目）
+          </button>
+          <button onclick="app.filterReview('wrong')" class="px-6 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:hover:bg-rose-900/60 dark:text-rose-300 font-semibold transition">
+            ❌ 僅看答錯題目
+          </button>
+          <button onclick="app.navigate('home')" class="px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold transition">
+            🏠 返回首頁
+          </button>
+        </div>
+      </div>
+
+      <!-- Chapter Performance Breakdown -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <span>📈</span> 各章節掌握度診斷
+        </h3>
+        <div class="space-y-4" id="result-chapter-breakdown">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Detailed Review List -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-700">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>📝</span> 試卷題目與作答逐題解析
+          </h3>
+          <!-- Filter pills -->
+          <div class="flex items-center gap-1.5 text-xs font-semibold">
+            <button onclick="app.filterReview('all')" id="review-filter-all" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white">全部 (40)</button>
+            <button onclick="app.filterReview('wrong')" id="review-filter-wrong" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200">錯題</button>
+            <button onclick="app.filterReview('flagged')" id="review-filter-flagged" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200">標記題</button>
+          </div>
+        </div>
+
+        <div id="result-review-list" class="space-y-4">
+          <!-- Review questions populated here -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW: PRACTICE (CHAPTER PRACTICE) ================= -->
+    <section id="view-practice" class="hidden space-y-6">
+      
+      <!-- Practice Controls Header -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- Chapter Select -->
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="practice-chapter-select" class="text-sm font-bold text-slate-700 dark:text-slate-300">選擇章節：</label>
+          <select id="practice-chapter-select" onchange="app.onPracticeChapterChange()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-0 font-medium text-sm focus:ring-2 focus:ring-blue-500">
+            <option value="all">全部章節 (588 題)</option>
+            <option value="1">第一章 民用航空法及相關法規 (146 題)</option>
+            <option value="2">第二章 基礎飛行原理 (234 題)</option>
+            <option value="3">第三章 氣象 (129 題)</option>
+            <option value="4">第四章 緊急處置與飛行決策 (79 題)</option>
+          </select>
+
+          <!-- Order mode -->
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 cursor-pointer">
+            <input type="checkbox" id="practice-shuffle-toggle" onchange="app.togglePracticeShuffle()" class="rounded text-blue-600 focus:ring-blue-500">
+            <span>隨機洗牌出題</span>
+          </label>
+        </div>
+
+        <!-- Jump to question / Progress -->
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">
+            第 <span id="practice-current-idx" class="font-bold text-blue-600 dark:text-blue-400">1</span> / <span id="practice-total-count">588</span> 題
+          </span>
+          <button onclick="app.openPracticeJumpModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            跳題
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice Question Box -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
+        
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700/60">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300" id="practice-q-chapter">
+              第一章
+            </span>
+            <span class="text-xs text-slate-400 font-mono" id="practice-q-id">ID: CH1-001</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Favorite button -->
+            <button id="practice-fav-btn" onclick="app.togglePracticeFavorite()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-amber-500 transition">
+              <span id="practice-fav-icon">☆</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question text -->
+        <h2 class="question-text text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed" id="practice-q-text">
+          載入中...
+        </h2>
+
+        <!-- Options Container -->
+        <div class="space-y-3 pt-2" id="practice-options-container">
+          <!-- Dynamically populated options -->
+        </div>
+
+        <!-- Immediate Answer Feedback Box -->
+        <div id="practice-feedback-box" class="hidden p-4 rounded-xl border">
+          <!-- Dynamic correct / incorrect status & answer -->
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex items-center justify-between pt-6 border-t border-slate-100 dark:border-slate-700/60">
+          <button onclick="app.prevPracticeQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold text-sm transition">
+            ⬅️ 上一題
+          </button>
+          <div class="text-xs text-slate-400">直接點擊選項查看正解</div>
+          <button onclick="app.nextPracticeQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition">
+            下一題 ➡️
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW: MISTAKES (WRONG QUESTIONS) ================= -->
+    <section id="view-mistakes" class="hidden space-y-6">
+      
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>❌</span> 錯題複習專區
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            目前累計收錄 <span id="mistakes-count-badge" class="font-bold text-rose-600 dark:text-rose-400">0</span> 題錯題。
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="app.startPracticeWithMistakes()" id="btn-practice-mistakes" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow transition">
+            🎯 集中刷錯題
+          </button>
+          <button onclick="app.clearAllMistakes()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:text-rose-600 text-sm font-semibold transition">
+            清空錯題本
+          </button>
+        </div>
+      </div>
+
+      <div id="mistakes-list" class="space-y-4">
+        <!-- List of mistake questions with remove button -->
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW: FAVORITES ================= -->
+    <section id="view-favorites" class="hidden space-y-6">
+      
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>⭐</span> 重點收藏題庫
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            目前共收藏 <span id="favorites-count-badge" class="font-bold text-amber-500">0</span> 道重點試題。
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="app.startPracticeWithFavorites()" id="btn-practice-favorites" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition">
+            🌟 練習收藏題目
+          </button>
+          <button onclick="app.clearAllFavorites()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:text-amber-600 text-sm font-semibold transition">
+            清空收藏
+          </button>
+        </div>
+      </div>
+
+      <div id="favorites-list" class="space-y-4">
+        <!-- Favorite questions rendered here -->
+      </div>
+
+    </section>
+
+    <!-- ================= VIEW: SEARCH ================= -->
+    <section id="view-search" class="hidden space-y-6">
+      
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🔍</span> 全題庫關鍵字檢索
+        </h2>
+        
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input type="text" id="search-input" oninput="app.onSearchInput()" placeholder="搜尋關鍵字，例如：自轉、風切、法規、400呎、罰鍰..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 border-0 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500">
+            <span class="absolute left-3.5 top-3.5 text-slate-400">🔎</span>
+          </div>
+
+          <select id="search-chapter-filter" onchange="app.onSearchInput()" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-0 font-medium text-sm focus:ring-2 focus:ring-blue-500">
+            <option value="all">所有章節</option>
+            <option value="1">第一章 民航法規</option>
+            <option value="2">第二章 飛行原理</option>
+            <option value="3">第三章 氣象</option>
+            <option value="4">第四章 緊急處置</option>
+          </select>
+        </div>
+
+        <div class="text-xs text-slate-400 font-medium">
+          搜尋結果：共找到 <span id="search-count" class="font-bold text-blue-600 dark:text-blue-400">0</span> 筆相符題目
+        </div>
+      </div>
+
+      <div id="search-results-list" class="space-y-4">
+        <!-- Rendered search cards -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL: 答題卡跳題 (Sheet Modal) ================= -->
+  <div id="modal-sheet" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-700">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">模擬試題答題卡</h3>
+          <p class="text-xs text-slate-400">點擊題號可直接跳至該題</p>
+        </div>
+        <button onclick="app.closeSheetModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-2xl font-bold leading-none">
+          &times;
+        </button>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-4 py-3 text-xs font-semibold border-b border-slate-100 dark:border-slate-700/60">
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded bg-blue-600"></span>
+          <span>已作答</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded bg-slate-200 dark:bg-slate-700"></span>
+          <span>未作答</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded bg-amber-400"></span>
+          <span>標記待查 🚩</span>
+        </div>
+      </div>
+
+      <!-- 40 Question Grid -->
+      <div class="flex-1 overflow-y-auto py-4">
+        <div class="grid grid-cols-5 sm:grid-cols-8 gap-2.5" id="sheet-grid-container">
+          <!-- 40 buttons -->
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-700 flex justify-end">
+        <button onclick="app.closeSheetModal()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm">
+          確定並返回題目
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: 交卷確認 (Submit Modal) ================= -->
+  <div id="modal-submit-confirm" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl mx-auto">
+        ⚠️
+      </div>
+      <h3 class="text-xl font-bold text-slate-900 dark:text-white">確定要現在交卷嗎？</h3>
+      
+      <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-600 text-sm space-y-2">
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">已作答題數：</span>
+          <span id="confirm-answered-count" class="font-bold text-blue-600 dark:text-blue-400">38 題</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">未作答題數：</span>
+          <span id="confirm-unanswered-count" class="font-bold text-rose-500">2 題</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">標記待查題數：</span>
+          <span id="confirm-flagged-count" class="font-bold text-amber-500">1 題</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-400">交卷後將立刻結算成績並產生成績單與解答檢視。</p>
+
+      <div class="flex gap-3 pt-2">
+        <button onclick="app.closeSubmitModal()" class="flex-1 py-3 rounded-xl border border-slate-300 dark:border-slate-600 font-semibold text-slate-700 dark:text-slate-200 text-sm hover:bg-slate-100 dark:hover:bg-slate-700">
+          繼續作答
+        </button>
+        <button onclick="app.finishExamNow()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+          確認交卷
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    <div class="max-w-7xl mx-auto px-4 space-y-1">
+      <p>遙控無人機學科模擬測驗系統 (CAA Drone Exam Simulator)</p>
+      <p>依據交通部民用航空局公告之遙控無人機學科測驗題庫編製 | 僅供學科考照學習練習使用</p>
+    </div>
+  </footer>
+
+  <!-- Load Data & Application Script -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
