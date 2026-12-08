@@ -60,6 +60,41 @@ class DroneExamApp {
     }
   }
 
+  // Helper: Escape HTML special characters
+  escapeHtml(text) {
+    if (!text) return '';
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Helper: Render explanation callout box
+  renderExplanationBox(explanation, variant = 'info') {
+    if (!explanation) return '';
+    const styles = {
+      error: 'mt-2.5 p-3.5 rounded-xl bg-white/80 dark:bg-slate-900/50 border border-rose-200 dark:border-rose-800/70 text-slate-700 dark:text-slate-200',
+      info: 'mt-2 p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 text-slate-700 dark:text-slate-200',
+      mistake: 'mt-2 p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-slate-700 dark:text-slate-200'
+    };
+    const titleStyles = {
+      error: 'text-rose-700 dark:text-rose-300',
+      info: 'text-blue-700 dark:text-blue-300',
+      mistake: 'text-amber-700 dark:text-amber-300'
+    };
+    return `
+      <div class="${styles[variant] || styles.info} text-sm leading-relaxed space-y-1">
+        <div class="font-bold text-xs ${titleStyles[variant] || titleStyles.info} flex items-center gap-1.5">
+          <span>💡</span>
+          <span>標準答案理由與原因</span>
+        </div>
+        <div>${this.escapeHtml(explanation)}</div>
+      </div>
+    `;
+  }
+
   async init() {
     // If questions were not loaded via questions.js, try fetching questions.json
     if (!this.questions || this.questions.length === 0) {
@@ -790,6 +825,7 @@ class DroneExamApp {
               `;
             }).join('')}
           </div>
+          ${!isCorrect ? this.renderExplanationBox(q.explanation, 'mistake') : ''}
         </div>
       `;
     }).join('');
@@ -936,12 +972,13 @@ class DroneExamApp {
           </div>
         `;
       } else {
-        feedbackBox.className = 'p-4 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-100 space-y-1';
+        feedbackBox.className = 'p-4 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-100 space-y-2';
         feedbackBox.innerHTML = `
           <div class="font-bold flex items-center gap-2">
             <span>❌ 答錯了！正解為【${q.answer}】</span>
           </div>
-          <div class="text-xs text-rose-700 dark:text-rose-300">此題已自動納入「錯題本」，考前可專門複習。</div>
+          ${this.renderExplanationBox(q.explanation, 'error')}
+          <div class="text-xs text-rose-700 dark:text-rose-300 pt-1">此題已自動納入「錯題本」，考前可專門複習。</div>
         `;
       }
     }
@@ -1051,6 +1088,7 @@ class DroneExamApp {
             </div>
           `).join('')}
         </div>
+        ${this.renderExplanationBox(q.explanation, 'mistake')}
       </div>
     `).join('');
   }
@@ -1151,7 +1189,8 @@ class DroneExamApp {
         const textMatch = q.question.toLowerCase().includes(query);
         const optMatch = Object.values(q.options).some(o => o.toLowerCase().includes(query));
         const idMatch = q.id.toLowerCase().includes(query);
-        return textMatch || optMatch || idMatch;
+        const expMatch = (q.explanation || '').toLowerCase().includes(query);
+        return textMatch || optMatch || idMatch || expMatch;
       });
     }
 
@@ -1180,6 +1219,7 @@ class DroneExamApp {
             </div>
           `).join('')}
         </div>
+        ${this.renderExplanationBox(q.explanation, 'info')}
       </div>
     `).join('') + (results.length > 50 ? `<div class="text-center text-xs text-slate-400 py-3">僅顯示前 50 筆結果（共 ${results.length} 筆），請輸入更精確的關鍵字。</div>` : '');
   }
