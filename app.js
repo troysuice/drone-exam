@@ -75,9 +75,9 @@ class DroneExamApp {
   renderExplanationBox(explanation, variant = 'info') {
     if (!explanation) return '';
     const styles = {
-      error: 'mt-2.5 p-3.5 rounded-xl bg-white/80 dark:bg-slate-900/50 border border-rose-200 dark:border-rose-800/70 text-slate-700 dark:text-slate-200',
-      info: 'mt-2 p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 text-slate-700 dark:text-slate-200',
-      mistake: 'mt-2 p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-slate-700 dark:text-slate-200'
+      error: 'mt-3 p-4 rounded-xl bg-white/80 dark:bg-slate-900/50 border border-rose-200 dark:border-rose-800/70 text-slate-800 dark:text-slate-100',
+      info: 'mt-3 p-4 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 text-slate-800 dark:text-slate-100',
+      mistake: 'mt-3 p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-slate-800 dark:text-slate-100'
     };
     const titleStyles = {
       error: 'text-rose-700 dark:text-rose-300',
@@ -85,12 +85,12 @@ class DroneExamApp {
       mistake: 'text-amber-700 dark:text-amber-300'
     };
     return `
-      <div class="${styles[variant] || styles.info} text-sm leading-relaxed space-y-1">
-        <div class="font-bold text-xs ${titleStyles[variant] || titleStyles.info} flex items-center gap-1.5">
+      <div class="${styles[variant] || styles.info} space-y-2">
+        <div class="option-text font-bold ${titleStyles[variant] || titleStyles.info} flex items-center gap-1.5">
           <span>💡</span>
-          <span>標準答案理由與原因</span>
+          <span>標準答案說明</span>
         </div>
-        <div>${this.escapeHtml(explanation)}</div>
+        <div class="question-text font-normal leading-relaxed">${this.escapeHtml(explanation)}</div>
       </div>
     `;
   }
@@ -802,7 +802,7 @@ class DroneExamApp {
             ${isFlagged ? '<span class="text-xs text-amber-500 font-semibold">🚩 標記待查</span>' : ''}
           </div>
 
-          <p class="font-bold text-slate-900 dark:text-white">${q.question}</p>
+          <p class="question-text font-bold text-slate-900 dark:text-white">${q.question}</p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
             ${['A', 'B', 'C', 'D'].map(key => {
@@ -1078,7 +1078,7 @@ class DroneExamApp {
             <span>✓ 已熟練（移除）</span>
           </button>
         </div>
-        <p class="font-bold text-slate-900 dark:text-white">${q.question}</p>
+        <p class="question-text font-bold text-slate-900 dark:text-white">${q.question}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
           ${['A', 'B', 'C', 'D'].map(key => `
             <div class="p-2.5 rounded-xl ${key === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
@@ -1139,7 +1139,7 @@ class DroneExamApp {
             <span>★ 取消收藏</span>
           </button>
         </div>
-        <p class="font-bold text-slate-900 dark:text-white">${q.question}</p>
+        <p class="question-text font-bold text-slate-900 dark:text-white">${q.question}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
           ${['A', 'B', 'C', 'D'].map(key => `
             <div class="p-2.5 rounded-xl ${key === q.answer ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-bold border border-amber-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
@@ -1209,7 +1209,7 @@ class DroneExamApp {
           <span class="font-bold text-blue-600 dark:text-blue-400">${q.chapterLabel} ${q.chapterTitle}</span>
           <span class="text-slate-400 font-mono">ID: ${q.id}</span>
         </div>
-        <p class="font-bold text-slate-900 dark:text-white">${q.question}</p>
+        <p class="question-text font-bold text-slate-900 dark:text-white">${q.question}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
           ${['A', 'B', 'C', 'D'].map(key => `
             <div class="p-2.5 rounded-xl ${key === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
