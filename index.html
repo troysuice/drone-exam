@@ -142,23 +142,36 @@
       
       <!-- Banner / Welcome Card -->
       <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-600 to-sky-600 text-white p-6 sm:p-10 shadow-xl">
-        <div class="relative z-10 max-w-2xl">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur border border-white/20 mb-3">
-            🇹🇼 交通部民用航空局最新公告題庫
-          </span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
-            遙控無人機操作證學科測驗
-          </h2>
-          <p class="text-blue-100 text-sm sm:text-base mb-6 leading-relaxed">
-            完整收錄民用航空法、基礎飛行原理、氣象學與緊急處置四大章節共 588 題。依據正式測驗規範（隨機 40 題、限時 60 分鐘、80 分及格）設計全真模擬考與各項精熟練習功能。
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <button onclick="app.startMockExam()" class="px-6 py-3 rounded-xl bg-white text-blue-700 font-bold shadow-lg hover:bg-blue-50 transition transform hover:-translate-y-0.5 active:translate-y-0">
-              🚀 開始 40 題全真模擬考
-            </button>
-            <button onclick="app.startPractice()" class="px-6 py-3 rounded-xl bg-blue-800/60 hover:bg-blue-800/80 text-white font-semibold backdrop-blur border border-white/30 transition">
-              📚 依章節自由刷題
-            </button>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur border border-white/20 mb-3">
+              🇹🇼 交通部民用航空局最新公告題庫
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+              遙控無人機操作證學科測驗
+            </h2>
+            <p class="text-blue-100 text-sm sm:text-base mb-6 leading-relaxed">
+              完整收錄民用航空法、基礎飛行原理、氣象學與緊急處置四大章節共 588 題。依據正式測驗規範（隨機 40 題、限時 60 分鐘、80 分及格）設計全真模擬考與各項精熟練習功能。
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="app.startMockExam()" class="px-6 py-3 rounded-xl bg-white text-blue-700 font-bold shadow-lg hover:bg-blue-50 transition transform hover:-translate-y-0.5 active:translate-y-0">
+                🚀 開始 40 題全真模擬考
+              </button>
+              <button onclick="app.startPractice()" class="px-6 py-3 rounded-xl bg-blue-800/60 hover:bg-blue-800/80 text-white font-semibold backdrop-blur border border-white/30 transition">
+                📚 依章節自由刷題
+              </button>
+            </div>
+          </div>
+
+          <!-- Version & Author Info Badge -->
+          <div class="lg:mt-9 shrink-0">
+            <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 text-xs sm:text-sm font-medium text-white/95 shadow-sm">
+              <span>版本：v1.10</span>
+              <span class="text-white/60">｜</span>
+              <span>修改日期：2026-12-09</span>
+              <span class="text-white/60">｜</span>
+              <span>創作者：Troy Su</span>
+            </div>
           </div>
         </div>
 

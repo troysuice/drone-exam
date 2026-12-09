@@ -804,7 +804,7 @@ class DroneExamApp {
 
           <p class="question-text font-bold text-slate-900 dark:text-white">${q.question}</p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 question-text pt-1">
             ${['A', 'B', 'C', 'D'].map(key => {
               const isOptionCorrect = q.answer === key;
               const isUserChoice = userAns === key;
@@ -816,11 +816,11 @@ class DroneExamApp {
               }
 
               return `
-                <div class="p-2.5 rounded-xl ${cls} flex items-start gap-2">
+                <div class="p-3 rounded-xl ${cls} flex items-start gap-2">
                   <span class="font-bold shrink-0">${key}.</span>
                   <span>${q.options[key]}</span>
-                  ${isOptionCorrect ? '<span class="ml-auto text-emerald-600 dark:text-emerald-400 font-bold">正解</span>' : ''}
-                  ${isUserChoice && !isCorrect ? '<span class="ml-auto text-rose-600 dark:text-rose-400 font-bold">你的選擇</span>' : ''}
+                  ${isOptionCorrect ? '<span class="ml-auto text-emerald-600 dark:text-emerald-400 text-sm font-bold shrink-0 self-center">正解</span>' : ''}
+                  ${isUserChoice && !isCorrect ? '<span class="ml-auto text-rose-600 dark:text-rose-400 text-sm font-bold shrink-0 self-center">你的選擇</span>' : ''}
                 </div>
               `;
             }).join('')}
@@ -1079,12 +1079,12 @@ class DroneExamApp {
           </button>
         </div>
         <p class="question-text font-bold text-slate-900 dark:text-white">${q.question}</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 question-text pt-1">
           ${['A', 'B', 'C', 'D'].map(key => `
-            <div class="p-2.5 rounded-xl ${key === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
+            <div class="p-3 rounded-xl ${key === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
               <span class="font-bold shrink-0">${key}.</span>
               <span>${q.options[key]}</span>
-              ${key === q.answer ? '<span class="ml-auto text-emerald-600 dark:text-emerald-400 text-xs font-bold">正解</span>' : ''}
+              ${key === q.answer ? '<span class="ml-auto text-emerald-600 dark:text-emerald-400 text-sm font-bold shrink-0 self-center">正解</span>' : ''}
             </div>
           `).join('')}
         </div>
@@ -1140,15 +1140,16 @@ class DroneExamApp {
           </button>
         </div>
         <p class="question-text font-bold text-slate-900 dark:text-white">${q.question}</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 question-text pt-1">
           ${['A', 'B', 'C', 'D'].map(key => `
-            <div class="p-2.5 rounded-xl ${key === q.answer ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-bold border border-amber-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
+            <div class="p-3 rounded-xl ${key === q.answer ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-bold border border-amber-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
               <span class="font-bold shrink-0">${key}.</span>
               <span>${q.options[key]}</span>
-              ${key === q.answer ? '<span class="ml-auto text-amber-600 dark:text-amber-400 text-xs font-bold">正解</span>' : ''}
+              ${key === q.answer ? '<span class="ml-auto text-amber-600 dark:text-amber-400 text-sm font-bold shrink-0 self-center">正解</span>' : ''}
             </div>
           `).join('')}
         </div>
+        ${this.renderExplanationBox(q.explanation, 'mistake')}
       </div>
     `).join('');
   }
@@ -1210,12 +1211,12 @@ class DroneExamApp {
           <span class="text-slate-400 font-mono">ID: ${q.id}</span>
         </div>
         <p class="question-text font-bold text-slate-900 dark:text-white">${q.question}</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 question-text pt-1">
           ${['A', 'B', 'C', 'D'].map(key => `
-            <div class="p-2.5 rounded-xl ${key === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
+            <div class="p-3 rounded-xl ${key === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-400' : 'bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300'} flex items-start gap-2">
               <span class="font-bold shrink-0">${key}.</span>
               <span>${q.options[key]}</span>
-              ${key === q.answer ? '<span class="ml-auto text-emerald-600 dark:text-emerald-400 text-xs font-bold">正解</span>' : ''}
+              ${key === q.answer ? '<span class="ml-auto text-emerald-600 dark:text-emerald-400 text-sm font-bold shrink-0 self-center">正解</span>' : ''}
             </div>
           `).join('')}
         </div>
